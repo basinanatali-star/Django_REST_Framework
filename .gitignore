@@ -152,6 +152,7 @@ activemq-data/
 .env
 .env.*
 !.env.example
+!.env.template
 .envrc
 .venv
 .venv/
@@ -222,3 +223,6 @@ __marimo__/
 
 data/
 !data/config/
+*.pyc
+
+celerybeat-schedule*
