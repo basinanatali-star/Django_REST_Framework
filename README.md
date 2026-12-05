@@ -22,7 +22,7 @@
 1. Склонировать репозиторий:
 
 ```bash
-git clone ссылка-на-репозиторий
+git clone https://github.com/basinanatali-star/Django_REST_Framework
 ```
 
 2. Перейти в папку проекта.
