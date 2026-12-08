@@ -15,8 +15,7 @@ STRIPE_SECRET_KEY = os.getenv('STRIPE_SECRET_KEY')
 
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = ['153.51.168.234', 'localhost', '127.0.0.1']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -62,7 +61,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql_psycopg2",
@@ -95,14 +93,13 @@ LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Asia/Yekaterinburg'
 
 USE_I18N = True
-
 USE_TZ = True
 
 
 STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "static"
 
 MEDIA_URL = "/media/"
-
 MEDIA_ROOT = BASE_DIR / "media"
 
 AUTH_USER_MODEL = "users.CustomUser"
@@ -150,9 +147,7 @@ MAILERS = {
 }
 
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL")
-
 CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND")
-
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
