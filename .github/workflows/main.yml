@@ -88,3 +88,21 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t django-rest-framework .
+
+  deploy:
+    needs: [tests, lint, build]
+    runs-on: ubuntu-latest
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/deploy_server'
+
+    steps:
+      - name: Deploy to server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd ~/Django_REST_Framework
+            git pull origin deploy_server
+            sudo docker compose up -d --build
