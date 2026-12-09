@@ -15,9 +15,7 @@ def send_course_update_email(course_id):
     except Course.DoesNotExist:
         return "Курс не найден"
 
-    subscriptions = Subscription.objects.filter(
-        course=course
-    ).select_related("user")
+    subscriptions = Subscription.objects.filter(course=course).select_related("user")
 
     for subscription in subscriptions:
         user = subscription.user

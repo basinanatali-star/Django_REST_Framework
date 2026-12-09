@@ -8,7 +8,6 @@ from rest_framework.test import APITestCase
 from materials.models import Course, Lesson
 from users.models import Subscription
 
-
 User = get_user_model()
 
 
@@ -17,37 +16,28 @@ class LessonTestCase(APITestCase):
     def setUp(self):
         # Создаём пользователей
         self.user = User.objects.create_user(
-            email="user@test.com",
-            password="testpass123"
+            email="user@test.com", password="testpass123"
         )
 
         self.user2 = User.objects.create_user(
-            email="user2@test.com",
-            password="testpass123"
+            email="user2@test.com", password="testpass123"
         )
 
         self.moderator = User.objects.create_user(
-            email="moderator@test.com",
-            password="testpass123"
+            email="moderator@test.com", password="testpass123"
         )
 
         # Создаём группу модераторов
-        self.moderators_group, created = Group.objects.get_or_create(
-            name="Модераторы"
-        )
+        self.moderators_group, created = Group.objects.get_or_create(name="Модераторы")
         self.moderator.groups.add(self.moderators_group)
 
         # Создаём курсы
         self.course = Course.objects.create(
-            owner=self.user,
-            name="Python",
-            description="Курс по Python"
+            owner=self.user, name="Python", description="Курс по Python"
         )
 
         self.course2 = Course.objects.create(
-            owner=self.user2,
-            name="Django",
-            description="Курс по Django"
+            owner=self.user2, name="Django", description="Курс по Django"
         )
 
         # Создаём уроки
@@ -56,7 +46,7 @@ class LessonTestCase(APITestCase):
             course=self.course,
             name="Основы Python",
             description="Первый урок",
-            video_url="https://www.youtube.com/watch?v=example"
+            video_url="https://www.youtube.com/watch?v=example",
         )
 
         self.lesson2 = Lesson.objects.create(
@@ -64,23 +54,20 @@ class LessonTestCase(APITestCase):
             course=self.course2,
             name="Основы Django",
             description="Второй урок",
-            video_url="https://www.youtube.com/watch?v=example"
+            video_url="https://www.youtube.com/watch?v=example",
         )
 
         # URL
         self.list_url = reverse("materials:lessons_list")
         self.create_url = reverse("materials:lessons_create")
         self.retrieve_url = reverse(
-            "materials:lessons_retrieve",
-            kwargs={"pk": self.lesson.pk}
+            "materials:lessons_retrieve", kwargs={"pk": self.lesson.pk}
         )
         self.update_url = reverse(
-            "materials:lessons_update",
-            kwargs={"pk": self.lesson.pk}
+            "materials:lessons_update", kwargs={"pk": self.lesson.pk}
         )
         self.delete_url = reverse(
-            "materials:lessons_delete",
-            kwargs={"pk": self.lesson.pk}
+            "materials:lessons_delete", kwargs={"pk": self.lesson.pk}
         )
 
         self.subscription_url = reverse("materials:subscriptions")
@@ -90,7 +77,7 @@ class LessonTestCase(APITestCase):
             "course": self.course.pk,
             "name": "Новый урок",
             "description": "Описание нового урока",
-            "video_url": "https://www.youtube.com/watch?v=example"
+            "video_url": "https://www.youtube.com/watch?v=example",
         }
 
     # ---------- CRUD УРОКОВ ----------
@@ -100,10 +87,7 @@ class LessonTestCase(APITestCase):
 
         self.client.force_authenticate(user=self.user)
 
-        response = self.client.post(
-            self.create_url,
-            self.lesson_data
-        )
+        response = self.client.post(self.create_url, self.lesson_data)
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Lesson.objects.count(), 3)
@@ -137,13 +121,10 @@ class LessonTestCase(APITestCase):
             "course": self.course.pk,
             "name": "Изменённый урок",
             "description": "Новое описание",
-            "video_url": "https://www.youtube.com/watch?v=example"
+            "video_url": "https://www.youtube.com/watch?v=example",
         }
 
-        response = self.client.put(
-            self.update_url,
-            data
-        )
+        response = self.client.put(self.update_url, data)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -158,21 +139,16 @@ class LessonTestCase(APITestCase):
         response = self.client.delete(self.delete_url)
 
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertFalse(
-            Lesson.objects.filter(pk=self.lesson.pk).exists()
-        )
+        self.assertFalse(Lesson.objects.filter(pk=self.lesson.pk).exists())
 
     # ---------- ПРАВА ДОСТУПА ----------
 
-    def test_user_cannot_access (self):
+    def test_user_cannot_access(self):
         """Пользователь не может просмотреть чужой урок."""
 
         self.client.force_authenticate(user=self.user)
 
-        url = reverse(
-            "materials:lessons_retrieve",
-            kwargs={"pk": self.lesson2.pk}
-        )
+        url = reverse("materials:lessons_retrieve", kwargs={"pk": self.lesson2.pk})
 
         response = self.client.get(url)
 
@@ -193,16 +169,13 @@ class LessonTestCase(APITestCase):
 
         self.client.force_authenticate(user=self.moderator)
 
-        url = reverse(
-            "materials:lessons_update",
-            kwargs={"pk": self.lesson2.pk}
-        )
+        url = reverse("materials:lessons_update", kwargs={"pk": self.lesson2.pk})
 
         data = {
             "course": self.course2.pk,
             "name": "Изменено модератором",
             "description": "Новое описание",
-            "video_url": "https://www.youtube.com/watch?v=example"
+            "video_url": "https://www.youtube.com/watch?v=example",
         }
 
         response = self.client.put(url, data)
@@ -210,20 +183,14 @@ class LessonTestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
         self.lesson2.refresh_from_db()
-        self.assertEqual(
-            self.lesson2.name,
-            "Изменено модератором"
-        )
+        self.assertEqual(self.lesson2.name, "Изменено модератором")
 
     def test_moderator_cannot_create_lesson(self):
         """Модератор не может создавать уроки."""
 
         self.client.force_authenticate(user=self.moderator)
 
-        response = self.client.post(
-            self.create_url,
-            self.lesson_data
-        )
+        response = self.client.post(self.create_url, self.lesson_data)
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
@@ -241,76 +208,55 @@ class LessonTestCase(APITestCase):
 
         response = self.client.get(self.list_url)
 
-        self.assertIn(response.status_code, [
-            status.HTTP_401_UNAUTHORIZED,
-            status.HTTP_403_FORBIDDEN
-        ])
+        self.assertIn(
+            response.status_code,
+            [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN],
+        )
 
 
 class SubscriptionTestCase(APITestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(
-            email="user@test.com",
-            password="testpass123"
+            email="user@test.com", password="testpass123"
         )
 
         self.user2 = User.objects.create_user(
-            email="user2@test.com",
-            password="testpass123"
+            email="user2@test.com", password="testpass123"
         )
 
         self.course = Course.objects.create(
-            owner=self.user,
-            name="Python",
-            description="Курс по Python"
+            owner=self.user, name="Python", description="Курс по Python"
         )
 
         self.subscription_url = reverse("materials:subscriptions")
 
-        self.data = {
-            "course_id": self.course.pk
-        }
+        self.data = {"course_id": self.course.pk}
 
     def test_subscription_create(self):
         """Пользователь может подписаться на курс."""
 
         self.client.force_authenticate(user=self.user)
 
-        response = self.client.post(
-            self.subscription_url,
-            self.data
-        )
+        response = self.client.post(self.subscription_url, self.data)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(
-            Subscription.objects.filter(
-                user=self.user,
-                course=self.course
-            ).exists()
+            Subscription.objects.filter(user=self.user, course=self.course).exists()
         )
 
     def test_subscription_delete(self):
         """Повторный запрос удаляет подписку."""
 
-        Subscription.objects.create(
-            user=self.user,
-            course=self.course
-        )
+        Subscription.objects.create(user=self.user, course=self.course)
 
         self.client.force_authenticate(user=self.user)
 
-        response = self.client.post(
-            self.subscription_url,
-            self.data
-        )
+        response = self.client.post(self.subscription_url, self.data)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertFalse(
-            Subscription.objects.filter(
-                user=self.user,
-                course=self.course
-            ).exists()
+            Subscription.objects.filter(user=self.user, course=self.course).exists()
         )
 
     def test_subscription_is_individual(self):
@@ -321,28 +267,19 @@ class SubscriptionTestCase(APITestCase):
         self.client.post(self.subscription_url, self.data)
 
         self.assertTrue(
-            Subscription.objects.filter(
-                user=self.user,
-                course=self.course
-            ).exists()
+            Subscription.objects.filter(user=self.user, course=self.course).exists()
         )
 
         self.assertFalse(
-            Subscription.objects.filter(
-                user=self.user2,
-                course=self.course
-            ).exists()
+            Subscription.objects.filter(user=self.user2, course=self.course).exists()
         )
 
     def test_anonymous_cannot_subscribe(self):
         """Неавторизованный пользователь не может подписаться."""
 
-        response = self.client.post(
-            self.subscription_url,
-            self.data
-        )
+        response = self.client.post(self.subscription_url, self.data)
 
-        self.assertIn(response.status_code, [
-            status.HTTP_401_UNAUTHORIZED,
-            status.HTTP_403_FORBIDDEN
-        ])
+        self.assertIn(
+            response.status_code,
+            [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN],
+        )

@@ -15,6 +15,7 @@ from users.services import (
 from rest_framework.response import Response
 from rest_framework.decorators import api_view, permission_classes
 
+
 class UserViewSet(viewsets.ModelViewSet):
     queryset = CustomUser.objects.all()
     serializer_class = UserSerializer
@@ -55,9 +56,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
 
         # Указываем либо курс, либо урок
         if bool(paid_course) == bool(paid_lesson):
-            raise ValidationError(
-                "Укажите либо курс, либо урок для оплаты."
-            )
+            raise ValidationError("Укажите либо курс, либо урок для оплаты.")
 
         name = paid_course.name if paid_course else paid_lesson.name
         amount = serializer.validated_data["amount"]
@@ -103,10 +102,7 @@ def payment_status(request):
     session_id = request.query_params.get("session_id")
 
     if not session_id:
-        return Response(
-            {"error": "Не указан session_id"},
-            status=400
-        )
+        return Response({"error": "Не указан session_id"}, status=400)
 
     try:
         payment = Payment.objects.get(
@@ -114,10 +110,7 @@ def payment_status(request):
             user=request.user,
         )
     except Payment.DoesNotExist:
-        return Response(
-            {"error": "Платеж не найден"},
-            status=404
-        )
+        return Response({"error": "Платеж не найден"}, status=404)
 
     try:
         session = retrieve_stripe_session(session_id)
@@ -128,10 +121,12 @@ def payment_status(request):
         payment.status = Payment.PaymentStatus.PAID
         payment.save(update_fields=["status"])
 
-    return Response({
-        "payment_id": payment.id,
-        "stripe_session_id": session_id,
-        "stripe_status": session.get("status"),
-        "stripe_payment_status": session.get("payment_status"),
-        "payment_status": payment.status,
-    })
+    return Response(
+        {
+            "payment_id": payment.id,
+            "stripe_session_id": session_id,
+            "stripe_status": session.get("status"),
+            "stripe_payment_status": session.get("payment_status"),
+            "payment_status": payment.status,
+        }
+    )

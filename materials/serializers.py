@@ -6,13 +6,11 @@ from drf_spectacular.utils import extend_schema_field
 
 
 class LessonSerializer(serializers.ModelSerializer):
-    video_url = serializers.URLField(
-        validators=[validate_youtube_url]
-    )
+    video_url = serializers.URLField(validators=[validate_youtube_url])
 
     class Meta:
         model = Lesson
-        fields = '__all__'
+        fields = "__all__"
         read_only_fields = ["owner"]
 
 
@@ -34,10 +32,17 @@ class CourseSerializer(serializers.ModelSerializer):
 
         return Subscription.objects.filter(user=user, course=obj).exists()
 
-
     class Meta:
         model = Course
-        fields = ['name', 'description', 'preview', 'lesson_count', "lessons", "owner", "is_subscribed" ]
+        fields = [
+            "name",
+            "description",
+            "preview",
+            "lesson_count",
+            "lessons",
+            "owner",
+            "is_subscribed",
+        ]
         read_only_fields = ["owner"]
 
 
@@ -47,4 +52,3 @@ class SubscriptionSerializer(serializers.Serializer):
 
 class SubscriptionResponseSerializer(serializers.Serializer):
     message = serializers.CharField()
-
