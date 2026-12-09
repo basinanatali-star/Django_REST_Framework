@@ -77,4 +77,4 @@ jobs:
         run: poetry run flake8 users materials config
 
       - name: Check Black
-        run: poetry run black --check users materials config
+        run: poetry run black --check --extend-exclude migrations users materials config
