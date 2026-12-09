@@ -1,4 +1,3 @@
-
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 
@@ -49,9 +48,7 @@ class CourseViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         super().perform_update(serializer)
         course = self.get_object()
-        transaction.on_commit(
-            lambda: send_course_update_email.delay(course.pk)
-        )
+        transaction.on_commit(lambda: send_course_update_email.delay(course.pk))
 
 
 class LessonViewSet(viewsets.ModelViewSet):

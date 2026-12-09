@@ -1,4 +1,3 @@
-from rest_framework import serializers
 from users.models import Payment
 from rest_framework import serializers
 from users.models import CustomUser
@@ -42,7 +41,7 @@ class UserSerializer(serializers.ModelSerializer):
 class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
-        fields = '__all__'
+        fields = "__all__"
         read_only_fields = [
             "user",
             "payment_url",

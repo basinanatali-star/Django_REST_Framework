@@ -2,7 +2,7 @@ from django.apps import AppConfig
 
 
 class MaterialsConfig(AppConfig):
-    name = 'materials'
+    name = "materials"
 
 
 class UsersConfig(AppConfig):

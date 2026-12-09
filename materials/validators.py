@@ -1,6 +1,7 @@
 from urllib.parse import urlparse
 from rest_framework.exceptions import ValidationError
 
+
 def validate_youtube_url(value):
     parsed_url = urlparse(value)
     hostname = parsed_url.hostname
