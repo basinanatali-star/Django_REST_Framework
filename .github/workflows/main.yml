@@ -78,3 +78,13 @@ jobs:
 
       - name: Check Black
         run: poetry run black --check --extend-exclude migrations users materials config
+
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get project
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t django-rest-framework .
